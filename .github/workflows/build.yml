@@ -1,0 +1,70 @@
+# Otomatis: uji, buat aplikasi Web (GitHub Pages) dan APK Android
+# setiap kali ada perubahan di branch main, atau dijalankan manual
+# dari tab Actions → "Build Sahabat Khatam" → Run workflow.
+name: Build Sahabat Khatam
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Siapkan folder platform
+        run: |
+          flutter create . --project-name sahabat_khatam --platforms=android,ios,web
+          # Izin internet untuk APK
+          sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <application#' android/app/src/main/AndroidManifest.xml
+          flutter pub get
+          dart run sqflite_common_ffi_web:setup
+
+      - name: Uji penghitung khatam
+        run: flutter test
+
+      - name: Build Web
+        run: |
+          flutter build web --release \
+            --base-href "/${{ github.event.repository.name }}/"
+
+      - name: Build APK Android
+        run: |
+          flutter build apk --release
+
+      - name: Simpan APK (unduh dari halaman run ini)
+        uses: actions/upload-artifact@v4
+        with:
+          name: sahabat-khatam-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+  deploy-web:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
