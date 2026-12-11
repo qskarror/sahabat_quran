@@ -96,7 +96,10 @@ class _DoaCardState extends State<_DoaCard> {
                   Text(a.arabic,
                       textDirection: TextDirection.rtl,
                       textAlign: TextAlign.right,
-                      style: TextStyle(fontSize: s.settings.arabicSize, height: 2)),
+                      style: TextStyle(
+                          fontFamily: 'UthmanicHafs',
+                          fontSize: s.settings.arabicSize,
+                          height: 2)),
                   const SizedBox(height: 6),
                   Text('${a.number}. ${a.translation}'),
                   const SizedBox(height: 10),

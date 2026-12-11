@@ -11,9 +11,10 @@
 | Target fleksibel: juz / halaman / waktu / jumlah khatam / tanggal; ubah, jeda, buat baru, riwayat target | ✅ |
 | Pencatatan bacaan manual & dari mushaf, koreksi & hapus catatan | ✅ |
 | Penghitung khatam (berbasis 6.236 ayat, anti-hitung-ganda, riwayat khatam, progres per juz) | ✅ |
-| Mushaf: 114 surah, navigasi surah/juz, pencarian (nama, `2:255`, `yasin 9`), bookmark, terakhir dibaca, ukuran huruf, mode malam, layar penuh, terjemahan | ✅ |
-| Audio murottal: 5 qari, per ayat, per surah (berurutan), ulangi ayat 1–20× | ✅ (streaming) |
-| Kalender tilawah interaktif + rincian per tanggal | ✅ |
+| **Mushaf per halaman** — Mushaf Madinah 1405 H (QCF V1), 604 halaman × 15 baris, geser kanan-kiri, kaligrafi kepala surah, sorot ayat, keterangan surah/juz & nomor halaman, ke halaman tertentu | ✅ |
+| Mode terjemahan per ayat (font KFGQPC Uthmanic Hafs), pencarian (nama, `2:255`, `yasin 9`, `hal 50`), bookmark, terakhir dibaca, ukuran huruf, mode malam, layar penuh | ✅ |
+| Murottal 5 qari: otomatis lanjut ke ayat & surah berikutnya, tetap berbunyi saat pindah layar / di latar belakang (kontrol di notifikasi), pemutar mini di semua layar, halaman mushaf ikut ayat yang dibaca, ulangi ayat 1–20× | ✅ |
+| Kalender tilawah: tampilan **Masehi atau Hijriah**, rincian per tanggal | ✅ |
 | Statistik: total juz/halaman/waktu/khatam, rata-rata harian & mingguan, konsistensi, grafik harian/mingguan/bulanan, target vs realisasi, khatam per bulan/tahun | ✅ |
 | Tadabbur & catatan (privat, cari, ubah, hapus, kategori) | ✅ |
 | Doa harian (dari ayat Al-Qur'an, teks dimuat dari sumber mushaf + rujukan) | ✅ |
@@ -52,6 +53,7 @@ flutter run -d chrome  # Web
 - Jika aplikasi dihapus atau data browser dibersihkan, data ikut terhapus. Lakukan backup berkala.
 
 ## Akurasi teks Al-Qur'an
+- **Mushaf per halaman:** tata letak & kode glyph QCF V1 dari github.com/zonetecde/mushaf-layout. Dataset itu memiliki 5 kepala surah yang hilang/salah letak; diperbaiki dan diverifikasi oleh `tool/build_mushaf.py` (604 halaman × 15 baris, 114 kepala surah, 112 basmalah, 6.236 ayat berurutan) dan setiap glyph dicek ada di font halamannya. Font halaman QCF V1 (King Fahd Complex) diunduh dari repositori sumber terbuka quran.com saat halaman pertama kali dibuka, lalu tersimpan untuk offline (atau unduh semua di Lainnya → Mushaf offline). Detail lisensi: `assets/licenses/`.
 - Tidak ada teks ayat/terjemahan yang dibuat AI atau diketik manual di kode.
 - **Rekomendasi rilis:** taruh `quran-uthmani.txt` (Tanzil) dan `id.indonesian.txt` di `assets/quran/` (lihat README di folder itu). Bila ada, aplikasi memakai Tanzil sepenuhnya offline.
 - Tanpa berkas itu, aplikasi memakai API equran.id (teks & terjemahan Kemenag RI) dan menyimpan per surah di SQLite.

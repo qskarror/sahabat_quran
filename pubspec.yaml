@@ -18,6 +18,7 @@ dependencies:
   path: ^1.9.0
   http: ^1.2.2
   just_audio: '>=0.9.40 <0.11.0'
+  just_audio_background: ^0.0.1-beta.13
   intl: any # mengikuti versi yang dipin flutter_localizations
   uuid: ^4.5.1
 
@@ -30,3 +31,19 @@ flutter:
   uses-material-design: true
   assets:
     - assets/quran/
+    - assets/mushaf/
+    - assets/licenses/
+  fonts:
+    - family: Jakarta
+      fonts:
+        - asset: assets/fonts/PlusJakartaSans-Regular.ttf
+        - asset: assets/fonts/PlusJakartaSans-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/PlusJakartaSans-Bold.ttf
+          weight: 700
+    - family: UthmanicHafs
+      fonts:
+        - asset: assets/fonts/UthmanicHafs1Ver18.ttf
+    - family: SuraNames
+      fonts:
+        - asset: assets/fonts/sura_names.ttf

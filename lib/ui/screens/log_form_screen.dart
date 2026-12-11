@@ -16,6 +16,7 @@ class LogFormScreen extends StatefulWidget {
     this.prefillStart,
     this.prefillEnd,
     this.prefillMinutes,
+    this.prefillPages,
     this.initialDate,
     this.source = 'manual',
   });
@@ -23,6 +24,7 @@ class LogFormScreen extends StatefulWidget {
   final (int, int)? prefillStart;
   final (int, int)? prefillEnd;
   final int? prefillMinutes;
+  final double? prefillPages;
   final DateTime? initialDate;
   final String source;
 
@@ -64,6 +66,9 @@ class _LogFormScreenState extends State<LogFormScreen> {
       final end = widget.prefillEnd ?? _endOfJuzFrom(s1, a1);
       s2 = end.$1;
       a2 = end.$2;
+      if (widget.prefillPages != null) {
+        _pages.text = widget.prefillPages!.toStringAsFixed(0);
+      }
       if (widget.prefillMinutes != null && widget.prefillMinutes! > 0) {
         _minutes.text = widget.prefillMinutes.toString();
       }

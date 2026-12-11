@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:sqflite/sqflite.dart';
 
 import 'db_factory.dart';
@@ -16,13 +18,20 @@ class LocalDb {
     'tadabbur_notes',
   ];
 
+  static const _fontTable =
+      'CREATE TABLE IF NOT EXISTS font_cache(page INTEGER PRIMARY KEY, data BLOB NOT NULL)';
+
   static Future<LocalDb> open() async {
     final path = await appDbPath('sahabat_khatam.db');
     final db = await appDbFactory.openDatabase(
       path,
       options: OpenDatabaseOptions(
-        version: 1,
+        version: 2,
+        onUpgrade: (db, oldV, newV) async {
+          if (oldV < 2) await db.execute(_fontTable);
+        },
         onCreate: (db, v) async {
+          await db.execute(_fontTable);
           final b = db.batch();
           b.execute('''CREATE TABLE reading_targets(
             id TEXT PRIMARY KEY, type TEXT NOT NULL, amount REAL NOT NULL,
@@ -136,4 +145,18 @@ class LocalDb {
     final r = await db.query('quran_cache', columns: ['surah']);
     return r.map((e) => (e['surah'] as num).toInt()).toSet();
   }
+
+  // ---------- font halaman mushaf ----------
+  Future<Uint8List?> cachedFont(int page) async {
+    final r = await db.query('font_cache',
+        columns: ['data'], where: 'page = ?', whereArgs: [page]);
+    return r.isEmpty ? null : r.first['data'] as Uint8List;
+  }
+
+  Future<void> cacheFont(int page, Uint8List data) => db.insert(
+      'font_cache', {'page': page, 'data': data},
+      conflictAlgorithm: ConflictAlgorithm.replace);
+
+  Future<int> cachedFontCount() async =>
+      Sqflite.firstIntValue(await db.rawQuery('SELECT COUNT(*) FROM font_cache')) ?? 0;
 }

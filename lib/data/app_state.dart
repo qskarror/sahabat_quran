@@ -43,6 +43,9 @@ class Settings {
   String reciter = 'alafasy';
   int hijriAdjust = 0;
   int? lastSurah, lastAyah;
+  int? lastPage;
+  bool calendarHijri = false;
+  bool stopAtSurahEnd = false;
   List<Reminder> reminders = [
     Reminder('subuh', 'Setelah Subuh', 5, 15, true,
         'Yuk, sapa Al-Qur\'an pagi ini walau sedikit.'),
@@ -60,6 +63,9 @@ class Settings {
         'hijriAdjust': hijriAdjust,
         'lastSurah': lastSurah,
         'lastAyah': lastAyah,
+        'lastPage': lastPage,
+        'calendarHijri': calendarHijri,
+        'stopAtSurahEnd': stopAtSurahEnd,
         'reminders': reminders.map((r) => r.toJson()).toList(),
       };
 
@@ -73,6 +79,9 @@ class Settings {
     hijriAdjust = (j['hijriAdjust'] as int?) ?? 0;
     lastSurah = j['lastSurah'] as int?;
     lastAyah = j['lastAyah'] as int?;
+    lastPage = j['lastPage'] as int?;
+    calendarHijri = (j['calendarHijri'] as bool?) ?? false;
+    stopAtSurahEnd = (j['stopAtSurahEnd'] as bool?) ?? false;
     final r = j['reminders'] as List?;
     if (r != null) {
       reminders = r.map((e) => Reminder.fromJson(Map<String, dynamic>.from(e))).toList();
@@ -149,9 +158,16 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> setLastRead(int surah, int ayah) async {
+  Future<void> setLastPage(int page) async {
+    settings.lastPage = page;
+    await db.setKv('settings', jsonEncode(settings.toJson()));
+    notifyListeners();
+  }
+
+  Future<void> setLastRead(int surah, int ayah, {int? page}) async {
     settings.lastSurah = surah;
     settings.lastAyah = ayah;
+    if (page != null) settings.lastPage = page;
     await db.setKv('settings', jsonEncode(settings.toJson()));
     notifyListeners();
   }

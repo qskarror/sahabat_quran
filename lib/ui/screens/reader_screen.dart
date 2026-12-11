@@ -26,17 +26,15 @@ class _ReaderScreenState extends State<ReaderScreen> {
   late final DateTime _sessionStart;
   int? _lastMarked;
   bool _fullscreen = false;
-  late final AyahAudioController _audio;
+  AyahAudioController get _audio => context.read<AyahAudioController>();
 
   int get _surah => widget.surah;
 
   @override
   void initState() {
     super.initState();
-    final st = context.read<AppState>();
     _firstShown = widget.initialAyah;
     _sessionStart = DateTime.now();
-    _audio = AyahAudioController(Reciter.byId(st.settings.reciter));
     _future = _load();
   }
 
@@ -58,7 +56,6 @@ class _ReaderScreenState extends State<ReaderScreen> {
 
   @override
   void dispose() {
-    _audio.dispose();
     if (_fullscreen) SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     super.dispose();
   }
@@ -153,7 +150,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                 IconButton(
                   tooltip: 'Putar surah',
                   icon: const Icon(Icons.headphones),
-                  onPressed: () => _audio.play(_surah, _firstShown, continuous: true),
+                  onPressed: () => _audio.play(_surah, _firstShown, repeat: 1),
                 ),
                 IconButton(
                     tooltip: 'Tampilan',
@@ -173,7 +170,6 @@ class _ReaderScreenState extends State<ReaderScreen> {
               icon: const Icon(Icons.task_alt),
               label: const Text('Selesai & catat'),
             ),
-      bottomNavigationBar: _AudioBar(audio: _audio),
       body: FutureBuilder<(SurahText, String?)>(
         future: _future,
         builder: (context, snap) {
@@ -219,7 +215,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                             textDirection: TextDirection.rtl,
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                                fontSize: s.settings.arabicSize, height: 2)),
+                                fontFamily: 'UthmanicHafs', fontSize: s.settings.arabicSize, height: 2)),
                       ),
                   ]);
                 }
@@ -351,7 +347,7 @@ class _AyahCard extends StatelessWidget {
                   '${ayah.arabic} ﴿${_arabicDigits(ayah.number)}﴾',
                   textDirection: TextDirection.rtl,
                   textAlign: TextAlign.right,
-                  style: TextStyle(fontSize: s.settings.arabicSize, height: 2.1),
+                  style: TextStyle(fontFamily: 'UthmanicHafs', fontSize: s.settings.arabicSize, height: 2.1),
                 ),
                 if (s.settings.showTranslation && ayah.translation.isNotEmpty) ...[
                   const SizedBox(height: 8),
@@ -359,44 +355,6 @@ class _AyahCard extends StatelessWidget {
                       style: TextStyle(
                           fontSize: s.settings.translationSize, height: 1.5)),
                 ],
-              ]),
-            ),
-          ),
-        );
-      },
-    );
-  }
-}
-
-class _AudioBar extends StatelessWidget {
-  const _AudioBar({required this.audio});
-  final AyahAudioController audio;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: audio,
-      builder: (context, _) {
-        if (audio.surah == null && audio.error == null) return const SizedBox.shrink();
-        return Material(
-          elevation: 8,
-          child: SafeArea(
-            top: false,
-            child: ListTile(
-              leading: audio.loading
-                  ? const SizedBox(
-                      width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Icon(Icons.graphic_eq),
-              title: Text(audio.error ??
-                  '${QuranMeta.surahNames[(audio.surah ?? 1) - 1]} : ${audio.ayah}'
-                      '${audio.repeatEach > 1 ? ' · ulang ${audio.repeatEach}×' : ''}'),
-              subtitle: Text(audio.reciter.name),
-              trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                IconButton(
-                  icon: Icon(audio.playing ? Icons.pause : Icons.play_arrow),
-                  onPressed: () => audio.playing ? audio.pause() : audio.resume(),
-                ),
-                IconButton(icon: const Icon(Icons.stop), onPressed: audio.stop),
               ]),
             ),
           ),

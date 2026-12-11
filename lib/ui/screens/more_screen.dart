@@ -4,7 +4,9 @@ import 'package:provider/provider.dart';
 
 import '../../core/theme.dart';
 import '../../data/app_state.dart';
+import '../../data/mushaf_data.dart';
 import '../../data/quran_source.dart';
+import '../audio_controller.dart';
 import '../widgets/common.dart';
 import 'doa_screen.dart';
 import 'khatam_screen.dart';
@@ -131,6 +133,18 @@ class DisplaySettingsScreen extends StatelessWidget {
           onChanged: (v) {
             if (v == null) return;
             st.reciter = v;
+            context.read<AyahAudioController>().reciter = Reciter.byId(v);
+            s.saveSettings();
+          },
+        ),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Murottal berhenti di akhir surah'),
+          subtitle: const Text('Jika mati, murottal otomatis lanjut ke surah berikutnya'),
+          value: st.stopAtSurahEnd,
+          onChanged: (v) {
+            st.stopAtSurahEnd = v;
+            context.read<AyahAudioController>().stopAtSurahEnd = v;
             s.saveSettings();
           },
         ),
@@ -285,6 +299,8 @@ class _OfflineScreenState extends State<OfflineScreen> {
   int? _progress;
   Set<int> _cached = {};
   bool _bundled = false;
+  int _fonts = 0;
+  int? _fontProgress;
 
   @override
   void initState() {
@@ -296,11 +312,32 @@ class _OfflineScreenState extends State<OfflineScreen> {
     final s = context.read<AppState>();
     final b = await s.quran.hasBundledTanzil();
     final c = await s.db.cachedSurahs();
+    final f = await s.db.cachedFontCount();
     if (mounted) {
       setState(() {
         _bundled = b;
         _cached = c;
+        _fonts = f;
       });
+    }
+  }
+
+  Future<void> _downloadPages() async {
+    final db = context.read<AppState>().db;
+    var failed = 0;
+    for (var p = 1; p <= MushafData.totalPages; p++) {
+      if (!mounted) return;
+      setState(() => _fontProgress = p);
+      try {
+        await MushafData.ensureFont(db, p);
+      } catch (_) {
+        failed++;
+      }
+    }
+    await _refresh();
+    if (mounted) {
+      setState(() => _fontProgress = null);
+      if (failed > 0) showSnack(context, '$failed halaman gagal diunduh. Coba lagi nanti.');
     }
   }
 
@@ -319,6 +356,23 @@ class _OfflineScreenState extends State<OfflineScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Mushaf offline')),
       body: ListView(padding: const EdgeInsets.all(16), children: [
+        Text('Mushaf per halaman', style: Theme.of(context).textTheme.titleMedium),
+        const SizedBox(height: 6),
+        Text('$_fonts dari 604 halaman tersimpan. Halaman yang pernah dibuka otomatis tersimpan.'),
+        const SizedBox(height: 10),
+        if (_fontProgress != null) ...[
+          LinearProgressIndicator(value: _fontProgress! / 604),
+          const SizedBox(height: 6),
+          Text('Mengunduh halaman $_fontProgress/604…'),
+        ] else
+          FilledButton.icon(
+            icon: const Icon(Icons.download_rounded),
+            label: const Text('Unduh semua halaman (±90 MB)'),
+            onPressed: _downloadPages,
+          ),
+        const Divider(height: 32),
+        Text('Mode terjemahan', style: Theme.of(context).textTheme.titleMedium),
+        const SizedBox(height: 6),
         if (_bundled)
           const Text('Teks Tanzil sudah dibundel di aplikasi: seluruh mushaf tersedia offline.')
         else ...[

@@ -43,4 +43,34 @@ class HijriDate {
 
   @override
   String toString() => '$day ${months[month - 1]} $year H';
+
+  String get monthYear => '${months[month - 1]} $year H';
+
+  static DateTime _d(DateTime d) => DateTime(d.year, d.month, d.day);
+
+  /// Tanggal Masehi hari pertama bulan Hijriah yang memuat [date].
+  static DateTime monthStart(DateTime date, {int adjustDays = 0}) {
+    var d = _d(date);
+    while (HijriDate.fromDate(d, adjustDays: adjustDays).day != 1) {
+      d = DateTime(d.year, d.month, d.day - 1);
+    }
+    return d;
+  }
+
+  /// Semua tanggal Masehi dalam bulan Hijriah yang dimulai pada [start].
+  static List<DateTime> monthDays(DateTime start, {int adjustDays = 0}) {
+    final res = <DateTime>[_d(start)];
+    while (true) {
+      final n = DateTime(res.last.year, res.last.month, res.last.day + 1);
+      if (HijriDate.fromDate(n, adjustDays: adjustDays).day == 1) break;
+      res.add(n);
+    }
+    return res;
+  }
+
+  static DateTime nextMonthStart(DateTime start, {int adjustDays = 0}) =>
+      monthStart(DateTime(start.year, start.month, start.day + 31), adjustDays: adjustDays);
+
+  static DateTime prevMonthStart(DateTime start, {int adjustDays = 0}) =>
+      monthStart(DateTime(start.year, start.month, start.day - 1), adjustDays: adjustDays);
 }

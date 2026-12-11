@@ -1,0 +1,12 @@
+Sumber data & font Al-Qur'an
+- Tata letak halaman & kode glyph QCF V1 (Mushaf Madinah 1405 H):
+  github.com/zonetecde/mushaf-layout — diperbaiki (5 kepala surah) dan
+  diverifikasi: 604 halaman, 114 surah, 112 basmalah, 6.236 ayat berurutan,
+  setiap glyph ada di font halamannya (tools/build_mushaf.py).
+- Font halaman QCF V1, font nama surah, dan KFGQPC Uthmanic Script Hafs:
+  King Fahd Glorious Qur'an Printing Complex, diambil dari repositori
+  sumber terbuka quran.com (github.com/quran/quran.com-frontend-next,
+  commit 4e2473e7fc659554f493234833f2466146a0c5b4). Ikuti ketentuan
+  penggunaan KFGQPC (gratis, tidak boleh dimodifikasi/dijual).
+- Audio murottal: everyayah.com.
+- Plus Jakarta Sans: SIL Open Font License (lihat PlusJakartaSans-OFL.txt).
